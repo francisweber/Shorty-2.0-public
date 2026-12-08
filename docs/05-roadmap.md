@@ -122,7 +122,7 @@ Implemented after the 2.0 release baseline. The development server generates a C
 
 ## Phase 5 — Broader website and Starter-Kit work (not in the 2.0 Core release)
 
-This phase describes broader frontend packages and workflows for later consideration. It must not be interpreted as a requirement to ship a UI component library, a Visual Inspector, or a Starter Kit in Shorty 2.0.
+The Inspector and the local Starter Kit installer are implemented in Core. The separately maintained Starter Kit is available as a public development preview. The initial 2.0 release boundary is recorded in ADR-0016.
 
 - [x] Provide a local Installer for a separately maintained Starter-Kit and its required Foundation.
 - [ ] Extend technical design foundations where a later project package requires them; Core does not prescribe a visual system or UI library.
@@ -149,14 +149,15 @@ Native platform tests are required before claiming support for macOS Intel, Wind
 
 ## WP4 — Figma-to-Shorty / AI Enablement
 
-**Status:** Planned. WP4 may begin only after Shorty 2.0 is fully stabilized, tested, and release-ready. Completing Shorty 2.0 remains the sole development priority until then. See [ADR-0015](decisions/ADR-0015-figma-to-shorty-agent-independent-design-integration.md) for the agreed architecture direction.
+**Status:** The independent [Shorty Figma Importer](https://github.com/francisweber/shorty-figma-importer-public)
+is published. It generates reviewable Shorty source bundles from prepared
+captures and explicit mappings. Shorty Core can validate and build the
+synthetic example using the Core pin documented by the importer.
 
-The planned integration uses Figma as its initial design source and supports Codex and Claude Code equally through shared, agent-independent Shorty conventions. Shorty remains usable without AI and will not provide its own agent or orchestration. An agent translates Figma components into standalone Shorty components, records each source component's Figma ID, and prepares regenerated implementations separately for validation before replacement. Synchronization details, variants, and handling of manual edits remain open for the implementation work package.
-
-Planning estimates, not commitments:
-
-- First prototype: approximately 2–3 working days.
-- First usable integration: approximately 3–4 working days.
+[ADR-0015](decisions/ADR-0015-figma-to-shorty-agent-independent-design-integration.md)
+records the original design direction. External agents use shared Shorty
+contracts, and developers review generated sources before integration.
+Broader production automation and synchronisation are separate work.
 
 ## Open production-review backlog
 

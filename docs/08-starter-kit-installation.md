@@ -14,12 +14,18 @@ This command is independent of the Starter-Kit catalog and does not change `shor
 
 ## Optional Starter-Kit
 
+The [Shorty Starter Kit](https://github.com/francisweber/Shorty-Starter-Kit)
+is a public development preview without a formal release. Its current catalog
+includes buttons, icons, and form controls. The source does not currently
+include a separate license file, so check the terms with the project owner
+before reusing Kit source. The Core's MIT license covers the Core repository.
+
 Run the command inside an initialized Shorty project with its matching Docker Runtime image. Use a separate local source directory. The launcher mounts the source read-only and the installer runs without network access.
 
 ```sh
 shorty install starter-kit --source ../Shorty-Starter-Kit
 shorty install starter-kit --source ../Shorty-Starter-Kit --all
-shorty install starter-kit --source ../Shorty-Starter-Kit --components button,icon,card
+shorty install starter-kit --source ../Shorty-Starter-Kit --components button,icon,input
 ```
 
 Only the selected components and their transitive catalog dependencies are installed; Button and Icon are not implicitly required. With a terminal and no selection flag, the installer lists available components and prompts for IDs. It then prints a preflight with selected components, dependencies, existing items, files to add, conflicts and skipped items. Confirm with `j` to proceed; the default response (`N`) aborts without writing. `--dry-run` prints the same preflight and never changes files. For automated, non-interactive use, pass `--all` or `--components <ids>`; no confirmation prompt is used.
@@ -27,8 +33,8 @@ Only the selected components and their transitive catalog dependencies are insta
 Examples:
 
 ```sh
-shorty install starter-kit --source ../Shorty-Starter-Kit --components card
-shorty install starter-kit --source ../Shorty-Starter-Kit --components card --dry-run
+shorty install starter-kit --source ../Shorty-Starter-Kit --components input
+shorty install starter-kit --source ../Shorty-Starter-Kit --components input --dry-run
 shorty install starter-kit --source ../Shorty-Starter-Kit --all
 ```
 

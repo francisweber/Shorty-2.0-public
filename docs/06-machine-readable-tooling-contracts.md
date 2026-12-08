@@ -240,6 +240,8 @@ The following commands define the intended public interface. The implementation 
 | `shorty serve [port]` | Build, serve locally, and rebuild on source changes | Text output implemented; JSON output planned |
 | `shorty component:create <id>` | Create a component scaffold | Text output implemented; JSON output planned |
 | `shorty image build` | Build and verify the local Shorty Runtime image explicitly | Implemented; no implicit build or download from ordinary project commands |
+| `shorty install foundation` | Add the shared Core SCSS Foundation to an existing project | Text output implemented; reports conflicts before writing |
+| `shorty install starter-kit` | Install selected components and applicable design values from a separate local source | Text output implemented; supports dry-run, selection, and preflight |
 
 Existing command names remain subject to ADR-0003. Adding JSON output must not change the meaning of existing text-mode commands.
 
