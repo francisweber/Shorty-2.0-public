@@ -9,7 +9,8 @@ const SHORTY_PACKAGE_ROOT = path.resolve(__dirname, "..");
 const SHORTY_PACKAGE_LOCK_NAME = `node_modules/${SHORTY_PACKAGE.name}`;
 const MIN_NODE_VERSION = "24.0.0";
 const MIN_NPM_VERSION = "10.2.0";
-const SHORTY_GIT_REPOSITORY = "git+https://github.com/francisweber/Shorty-2.0-public.git";
+const SHORTY_GIT_REPOSITORY = "git+https://github.com/francisweber/Shorty-Core.git";
+const LEGACY_SHORTY_GIT_REPOSITORY = "git+https://github.com/francisweber/Shorty-2.0-public.git";
 const SHORTY_IMAGE_REPOSITORY = "shorty-runtime";
 const CONTAINER_PROJECT_ROOT = "/workspace";
 const PROJECT_PATHS = ["components", "pages", "layouts", "data", "assets", "schemas", "dist"];
@@ -32,7 +33,7 @@ Shorty-Projekt initialisieren
 
 Für ein leeres Verzeichnis zuerst einen temporären, sauberen Shorty-Checkout auf den gewünschten vollständigen Commit setzen:
 
-  git clone --no-checkout https://github.com/francisweber/Shorty-2.0-public.git <bootstrap-directory>
+  git clone --no-checkout https://github.com/francisweber/Shorty-Core.git <bootstrap-directory>
   git -C <bootstrap-directory> checkout --detach <full-git-commit>
   node <bootstrap-directory>/bin/shorty.js init <project-directory>
 
@@ -289,7 +290,7 @@ function findPinnedShortyIdentity(startDirectories) {
 }
 
 function isShortyGitRepository(resolved) {
-    return /^(?:(?:git\+)?https:\/\/github\.com\/|(?:git\+)?ssh:\/\/git@github\.com\/|git@github\.com:)francisweber\/Shorty-2\.0-public\.git#[a-f\d]{40}$/i.test(resolved || "");
+    return /^(?:(?:git\+)?https:\/\/github\.com\/|(?:git\+)?ssh:\/\/git@github\.com\/|git@github\.com:)francisweber\/(?:Shorty-Core|Shorty-2\.0-public)\.git#[a-f\d]{40}$/i.test(resolved || "");
 }
 
 function resolveInstalledShortyIdentity(cwd = process.cwd(), env = process.env) {
@@ -401,7 +402,9 @@ function inspectExistingPackage(targetPath, identity, writeError) {
     const dependency = manifest.dependencies?.[SHORTY_PACKAGE.name];
     if (manifest.shorty?.version !== identity.version ||
         manifest.shorty?.commit !== identity.commit ||
-        dependency !== `${SHORTY_GIT_REPOSITORY}#${identity.commit}`) {
+        ![SHORTY_GIT_REPOSITORY, LEGACY_SHORTY_GIT_REPOSITORY].some(
+            (repository) => dependency === `${repository}#${identity.commit}`
+        )) {
         writeError("Vorhandene package.json/package-lock.json binden Shorty an eine andere oder nicht eindeutig gepinnte Version. Shorty ersetzt keine installierte Version automatisch.");
         return { error: true };
     }

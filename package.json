@@ -6,7 +6,7 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/francisweber/Shorty-2.0-public.git"
+    "url": "git+https://github.com/francisweber/Shorty-Core.git"
   },
   "engines": {
     "node": ">=24",

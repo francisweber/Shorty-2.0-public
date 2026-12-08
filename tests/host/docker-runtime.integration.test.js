@@ -275,7 +275,7 @@ test("runtime image verification rejects a commit that differs from Git HEAD bef
 });
 
 function seedInstalledShorty(project, commit) {
-    const dependency = `git+https://github.com/francisweber/Shorty-2.0-public.git#${commit}`;
+    const dependency = `git+https://github.com/francisweber/Shorty-Core.git#${commit}`;
     fs.writeFileSync(path.join(project, ".npmrc"), "allow-git=root\n");
     fs.writeFileSync(path.join(project, "package.json"), JSON.stringify({
         name: "docker-runtime-integration",

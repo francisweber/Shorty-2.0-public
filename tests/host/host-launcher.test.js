@@ -46,7 +46,7 @@ function createProjectPath(name = "shorty-launcher-project-") {
             "": { name: "website" },
             "node_modules/shorty-cli": {
                 version: SHORTY_VERSION,
-                resolved: "git+https://github.com/francisweber/Shorty-2.0-public.git#0123456789abcdef0123456789abcdef01234567"
+                resolved: "git+https://github.com/francisweber/Shorty-Core.git#0123456789abcdef0123456789abcdef01234567"
             }
         }
     }));
@@ -83,7 +83,7 @@ function writeBootstrapLock(root, commit = "0123456789abcdef0123456789abcdef0123
             "": { name: "bootstrap-shorty" },
             "node_modules/shorty-cli": {
                 version: SHORTY_VERSION,
-                resolved: `git+https://github.com/francisweber/Shorty-2.0-public.git#${commit}`
+                resolved: `git+https://github.com/francisweber/Shorty-Core.git#${commit}`
             }
         }
     }));
@@ -326,10 +326,10 @@ test("init bootstraps a fresh local npm project and reports its neutral scaffold
     const manifest = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8"));
     assert.equal(manifest.private, true);
     assert.deepEqual(manifest.shorty, { version: SHORTY_VERSION, commit });
-    assert.equal(manifest.dependencies["shorty-cli"], `git+https://github.com/francisweber/Shorty-2.0-public.git#${commit}`);
+    assert.equal(manifest.dependencies["shorty-cli"], `git+https://github.com/francisweber/Shorty-Core.git#${commit}`);
     assert.match(fs.readFileSync(path.join(target, ".npmrc"), "utf8"), /^allow-git=root\s*$/);
     const lock = JSON.parse(fs.readFileSync(path.join(target, "package-lock.json"), "utf8"));
-    assert.equal(lock.packages["node_modules/shorty-cli"].resolved, `git+ssh://git@github.com/francisweber/Shorty-2.0-public.git#${commit}`);
+    assert.equal(lock.packages["node_modules/shorty-cli"].resolved, `git+ssh://git@github.com/francisweber/Shorty-Core.git#${commit}`);
     assert.equal(fs.existsSync(path.join(target, "node_modules", "shorty-cli", "package.json")), true);
     assert.equal(fs.existsSync(path.join(target, "shorty.config.json")), true);
     assert.equal(fs.existsSync(path.join(target, "shorty.lock.json")), false);
@@ -413,7 +413,7 @@ test("init refuses to overwrite existing npm and Shorty project files", async (c
     fs.mkdirSync(bootstrap);
     fs.mkdirSync(target);
     writeBootstrapLock(bootstrap);
-    const originalManifest = JSON.stringify({ name: "existing-site", private: true, dependencies: { "shorty-cli": "git+https://github.com/francisweber/Shorty-2.0-public.git#ffffffffffffffffffffffffffffffffffffffff" } }, null, 2);
+    const originalManifest = JSON.stringify({ name: "existing-site", private: true, dependencies: { "shorty-cli": "git+https://github.com/francisweber/Shorty-Core.git#ffffffffffffffffffffffffffffffffffffffff" } }, null, 2);
     fs.writeFileSync(path.join(target, "package.json"), originalManifest);
     fs.writeFileSync(path.join(target, "package-lock.json"), "existing lock\n");
     context.after(() => fs.rmSync(parent, { recursive: true, force: true }));
@@ -642,15 +642,19 @@ test("runtime image is derived from the exact locked Git commit", (context) => {
     const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
     const entry = lock.packages["node_modules/shorty-cli"];
     const commit = "0123456789abcdef0123456789abcdef01234567";
+    entry.resolved = `git+ssh://git@github.com/francisweber/Shorty-Core.git#${commit}`;
+    fs.writeFileSync(lockPath, JSON.stringify(lock));
+    assert.equal(resolveImageIdentity(root, {}).commit, commit);
+
     entry.resolved = `git+ssh://git@github.com/francisweber/Shorty-2.0-public.git#${commit}`;
     fs.writeFileSync(lockPath, JSON.stringify(lock));
     assert.equal(resolveImageIdentity(root, {}).commit, commit);
 
     for (const resolved of [
-        `git+ssh://git@github.com/other/Shorty-2.0-public.git#${commit}`,
+        `git+ssh://git@github.com/other/Shorty-Core.git#${commit}`,
         `git+ssh://git@github.com/francisweber/Shorty-2.0.git#${commit}`,
-        `git+https://example.invalid/https://github.com/francisweber/Shorty-2.0-public.git#${commit}`,
-        "git+ssh://git@github.com/francisweber/Shorty-2.0-public.git#abc"
+        `git+https://example.invalid/https://github.com/francisweber/Shorty-Core.git#${commit}`,
+        "git+ssh://git@github.com/francisweber/Shorty-Core.git#abc"
     ]) {
         entry.resolved = resolved;
         fs.writeFileSync(lockPath, JSON.stringify(lock));

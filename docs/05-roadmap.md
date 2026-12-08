@@ -149,7 +149,7 @@ Native platform tests are required before claiming support for macOS Intel, Wind
 
 ## WP4 — Figma-to-Shorty / AI Enablement
 
-**Status:** The independent [Shorty Figma Importer](https://github.com/francisweber/shorty-figma-importer-public)
+**Status:** The independent [Shorty Figma Importer](https://github.com/francisweber/Shorty-Figma-Importer)
 is published. It generates reviewable Shorty source bundles from prepared
 captures and explicit mappings. Shorty Core can validate and build the
 synthetic example using the Core pin documented by the importer.

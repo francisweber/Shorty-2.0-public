@@ -10,7 +10,7 @@ Shorty gives developers and their AI agents a shared way to build, review, and h
 
 ### Start with Figma
 
-Use the published [Shorty Figma Importer](https://github.com/francisweber/shorty-figma-importer-public) to turn a prepared design capture and explicit mappings into editable Shorty components and page compositions. A developer and an AI agent interpret the design together. The importer generates a source bundle, and the developer reviews it before integrating it into a project.
+Use the published [Shorty Figma Importer](https://github.com/francisweber/Shorty-Figma-Importer) to turn a prepared design capture and explicit mappings into editable Shorty components and page compositions. A developer and an AI agent interpret the design together. The importer generates a source bundle, and the developer reviews it before integrating it into a project.
 
 ### Start from scratch
 
@@ -48,7 +48,7 @@ SHORTY_BOOTSTRAP_DIR="$(mktemp -d)"
 SHORTY_SITE_DIR="$HOME/Sites/my-shorty-site"
 
 git clone --no-checkout \
-  https://github.com/francisweber/Shorty-2.0-public.git "$SHORTY_BOOTSTRAP_DIR"
+  https://github.com/francisweber/Shorty-Core.git "$SHORTY_BOOTSTRAP_DIR"
 git -C "$SHORTY_BOOTSTRAP_DIR" checkout --detach "$SHORTY_CORE_COMMIT"
 
 mkdir -p "$HOME/Sites"
@@ -79,7 +79,7 @@ The build writes to `dist/` by default. Preview the site at [http://127.0.0.1:30
 - [Component system and Inspector](docs/03-component-system.md) and [shared Grid Foundation](docs/decisions/ADR-0018-shared-layout-foundation.md)
 - [Project configuration](docs/07-project-configuration.md) and [data and rendering](docs/04-data-and-rendering.md)
 - [CLI commands and contracts](docs/06-machine-readable-tooling-contracts.md#610-initial-command-surface) and [Docker runtime](docker/runtime/README.md)
-- [Starter Kit installation](docs/08-starter-kit-installation.md) and [Figma Importer workflow](https://github.com/francisweber/shorty-figma-importer-public/blob/main/docs/WORKFLOW.md)
+- [Starter Kit installation](docs/08-starter-kit-installation.md) and [Figma Importer workflow](https://github.com/francisweber/Shorty-Figma-Importer/blob/main/docs/WORKFLOW.md)
 - [Architecture](docs/02-architecture.md), [decision records](docs/decisions/), and [roadmap](docs/05-roadmap.md)
 
 ## License
