@@ -102,7 +102,7 @@ function fakeNpmInstaller(commit, calls = []) {
                 "": { name: manifest.name, version: manifest.version, dependencies: manifest.dependencies },
                 "node_modules/shorty-cli": {
                     version: SHORTY_VERSION,
-                    resolved: `${manifest.dependencies["shorty-cli"]}`
+                    resolved: manifest.dependencies["shorty-cli"].replace("git+https://github.com/", "git+ssh://git@github.com/")
                 }
             }
         }));
@@ -328,7 +328,8 @@ test("init bootstraps a fresh local npm project and reports its neutral scaffold
     assert.deepEqual(manifest.shorty, { version: SHORTY_VERSION, commit });
     assert.equal(manifest.dependencies["shorty-cli"], `git+https://github.com/francisweber/Shorty-2.0-public.git#${commit}`);
     assert.match(fs.readFileSync(path.join(target, ".npmrc"), "utf8"), /^allow-git=root\s*$/);
-    assert.equal(JSON.parse(fs.readFileSync(path.join(target, "package-lock.json"), "utf8")).packages["node_modules/shorty-cli"].resolved.endsWith(commit), true);
+    const lock = JSON.parse(fs.readFileSync(path.join(target, "package-lock.json"), "utf8"));
+    assert.equal(lock.packages["node_modules/shorty-cli"].resolved, `git+ssh://git@github.com/francisweber/Shorty-2.0-public.git#${commit}`);
     assert.equal(fs.existsSync(path.join(target, "node_modules", "shorty-cli", "package.json")), true);
     assert.equal(fs.existsSync(path.join(target, "shorty.config.json")), true);
     assert.equal(fs.existsSync(path.join(target, "shorty.lock.json")), false);
@@ -638,8 +639,23 @@ test("runtime image is derived from the exact locked Git commit", (context) => {
         image: "shorty-runtime:test"
     });
     const lockPath = path.join(root, "package-lock.json");
-    fs.writeFileSync(lockPath, JSON.stringify({ packages: { "node_modules/shorty-cli": { version: SHORTY_VERSION, resolved: "git+https://example.invalid/repo.git#abc" } } }));
-    assert.match(resolvePinnedImage(root, {}).error, /vollständigen Git-Commit/);
+    const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
+    const entry = lock.packages["node_modules/shorty-cli"];
+    const commit = "0123456789abcdef0123456789abcdef01234567";
+    entry.resolved = `git+ssh://git@github.com/francisweber/Shorty-2.0-public.git#${commit}`;
+    fs.writeFileSync(lockPath, JSON.stringify(lock));
+    assert.equal(resolveImageIdentity(root, {}).commit, commit);
+
+    for (const resolved of [
+        `git+ssh://git@github.com/other/Shorty-2.0-public.git#${commit}`,
+        `git+ssh://git@github.com/francisweber/Shorty-2.0.git#${commit}`,
+        `git+https://example.invalid/https://github.com/francisweber/Shorty-2.0-public.git#${commit}`,
+        "git+ssh://git@github.com/francisweber/Shorty-2.0-public.git#abc"
+    ]) {
+        entry.resolved = resolved;
+        fs.writeFileSync(lockPath, JSON.stringify(lock));
+        assert.match(resolvePinnedImage(root, {}).error, /vollständigen Git-Commit/, resolved);
+    }
 });
 
 test("image build args use the package directory, a fixed tag and no implicit pull", () => {

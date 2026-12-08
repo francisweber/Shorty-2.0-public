@@ -289,7 +289,7 @@ function findPinnedShortyIdentity(startDirectories) {
 }
 
 function isShortyGitRepository(resolved) {
-    return /(?:git\+https:\/\/github\.com\/|https:\/\/github\.com\/|git@github\.com:)francisweber\/Shorty-2\.0-public\.git(?:#|$)/i.test(resolved || "");
+    return /^(?:(?:git\+)?https:\/\/github\.com\/|(?:git\+)?ssh:\/\/git@github\.com\/|git@github\.com:)francisweber\/Shorty-2\.0-public\.git#[a-f\d]{40}$/i.test(resolved || "");
 }
 
 function resolveInstalledShortyIdentity(cwd = process.cwd(), env = process.env) {
