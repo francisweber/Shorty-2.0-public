@@ -16,14 +16,7 @@ Use the published [Shorty Figma Importer](https://github.com/francisweber/Shorty
 
 Build with your own components and use the [Shorty Starter Kit](https://github.com/francisweber/Shorty-Starter-Kit) for reusable UI such as buttons, icons, and form controls. The kit is a separately maintained public development preview with no formal release yet. See the [Starter Kit guide](docs/08-starter-kit-installation.md#optional-starter-kit) for local installation and reuse details.
 
-```mermaid
-flowchart TD
-    Figma["Start with Figma: Shorty Figma Importer"]
-    Kit["Start from scratch: Shorty Starter Kit"]
-    Core["Shorty Core: compose, preview, validate, and build"]
-    Figma --> Core
-    Kit --> Core
-```
+![The Shorty Figma Importer and Starter Kit both lead to Shorty Core for composition, preview, validation, and build of a CMS-independent frontend.](docs/assets/shorty-core-workflow.svg)
 
 ## What Core provides
 

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="584" height="286" viewBox="0 0 584 286" role="img" aria-labelledby="title description">
+  <title id="title">Two ways to build with Shorty</title>
+  <desc id="description">The Figma Importer and Starter Kit feed into Shorty Core, which produces a CMS-independent frontend.</desc>
+  <path fill="#fff" d="M0 0h584v286H0z"/>
+  <g fill="none" stroke="#000" stroke-width="2">
+    <path d="M148 85v18h144m144-18v18H292v18"/>
+    <path d="M292 205v31"/>
+  </g>
+  <path fill="#000" d="m287 116 5 7 5-7zm0 114 5 7 5-7z"/>
+  <g fill="#fff" stroke="#000" stroke-width="2">
+    <rect x="16" y="16" width="264" height="69"/>
+    <rect x="304" y="16" width="264" height="69"/>
+  </g>
+  <rect x="117" y="124" width="350" height="81" fill="#000"/>
+  <rect x="117" y="238" width="350" height="32" fill="#fff" stroke="#d71920" stroke-width="2"/>
+  <g fill="#000" font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <g font-size="21" font-weight="700">
+      <text x="148" y="46">Shorty Figma Importer</text>
+      <text x="436" y="46">Shorty Starter Kit</text>
+    </g>
+    <g font-size="17">
+      <text x="148" y="68">AI-assisted design-to-code</text>
+      <text x="436" y="68">UI components &amp; design tokens</text>
+      <text x="292" y="260" font-weight="700">CMS-independent frontend</text>
+    </g>
+    <g fill="#fff">
+      <text x="292" y="160" font-size="28" font-weight="700">Shorty Core</text>
+      <text x="292" y="186" font-size="18">Compose · Preview · Validate · Build</text>
+    </g>
+  </g>
+</svg>

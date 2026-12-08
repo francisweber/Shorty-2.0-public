@@ -16,9 +16,9 @@ This command is independent of the Starter-Kit catalog and does not change `shor
 
 The [Shorty Starter Kit](https://github.com/francisweber/Shorty-Starter-Kit)
 is a public development preview without a formal release. Its current catalog
-includes buttons, icons, and form controls. The source does not currently
-include a separate license file, so check the terms with the project owner
-before reusing Kit source. The Core's MIT license covers the Core repository.
+includes buttons, icons, and form controls. Its source is distributed under the
+[Starter Kit MIT License](https://github.com/francisweber/Shorty-Starter-Kit/blob/main/LICENSE).
+Keep the Kit's license and copyright notice with the Kit source you redistribute.
 
 Run the command inside an initialized Shorty project with its matching Docker Runtime image. Use a separate local source directory. The launcher mounts the source read-only and the installer runs without network access.
 
