@@ -1,0 +1,212 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+@use "sass:string";
+@use "variables" as project;
+
+$required-grid-keys: (columns, max-width, gutter-x, gutter-y, padding-x, breakpoints);
+$responsive-grid-keys: (max-width, gutter-x, gutter-y, padding-x);
+$length-units: (px, rem, em);
+$name-characters: "abcdefghijklmnopqrstuvwxyz0123456789-";
+$name-first-characters: "abcdefghijklmnopqrstuvwxyz";
+
+@function _fail($message) {
+    @error "Grid Foundation: #{$message}";
+}
+
+@function _validate-length($value, $path, $allow-zero: false) {
+    @if meta.type-of($value) != "number" {
+        @return _fail("#{$path} must be a number in px, rem, or em.");
+    }
+
+    $unit: math.unit($value);
+    @if $unit == "" {
+        @if $allow-zero and $value == 0 {
+            @return $value;
+        }
+        $zero-note: "";
+        @if $allow-zero { $zero-note: " (or unitless 0)"; }
+        @return _fail("#{$path} must use px, rem, or em#{$zero-note}.");
+    }
+    @if list.index($length-units, string.unquote($unit)) == null {
+        @return _fail("#{$path} uses unsupported unit '#{$unit}'; use px, rem, or em.");
+    }
+    @if $allow-zero {
+        @if $value < 0 {
+            @return _fail("#{$path} must not be negative.");
+        }
+    } @else if $value <= 0 {
+        @return _fail("#{$path} must be greater than zero.");
+    }
+
+    @return $value;
+}
+
+@function _valid-name($name) {
+    @if meta.type-of($name) != "string" or string.length($name) == 0 {
+        @return false;
+    }
+    @if string.index($name-first-characters, string.slice($name, 1, 1)) == null {
+        @return false;
+    }
+    @for $index from 1 through string.length($name) {
+        @if string.index($name-characters, string.slice($name, $index, $index)) == null {
+            @return false;
+        }
+    }
+    @return true;
+}
+
+@function _validate-grid($config) {
+    @if meta.type-of($config) != "map" {
+        @return _fail("$grid must be a Sass map.");
+    }
+    @each $key in $required-grid-keys {
+        @if not map.has-key($config, $key) {
+            @return _fail("$grid is missing required key '#{$key}'.");
+        }
+    }
+    @each $key, $value in $config {
+        @if list.index($required-grid-keys, $key) == null {
+            @return _fail("unknown $grid key '#{$key}'.");
+        }
+    }
+
+    $columns: map.get($config, columns);
+    @if meta.type-of($columns) != "number" or not math.is-unitless($columns) or $columns < 1 or $columns != math.floor($columns) {
+        @return _fail("$grid.columns must be a positive integer.");
+    }
+
+    $_: _validate-length(map.get($config, max-width), "$grid.max-width");
+    @each $key in (gutter-x, gutter-y, padding-x) {
+        $_: _validate-length(map.get($config, $key), "$grid.#{$key}", true);
+    }
+
+    $breakpoints: map.get($config, breakpoints);
+    @if meta.type-of($breakpoints) != "map" and not (meta.type-of($breakpoints) == "list" and list.length($breakpoints) == 0) {
+        @return _fail("$grid.breakpoints must be a map.");
+    }
+    $previous-name: null;
+    $previous-width: null;
+    @each $name, $values in $breakpoints {
+        @if not _valid-name($name) {
+            @return _fail("breakpoint name '#{$name}' must start with a letter and contain only lowercase letters, digits, or hyphens.");
+        }
+        @if $name == $previous-name {
+            @return _fail("breakpoint names must be unique ('#{$name}' is repeated).");
+        }
+        @if meta.type-of($values) != "map" or not map.has-key($values, min-width) {
+            @return _fail("$grid.breakpoints.#{$name} must be a map with min-width.");
+        }
+        @each $key, $value in $values {
+            @if $key != min-width and list.index($responsive-grid-keys, $key) == null {
+                @return _fail("$grid.breakpoints.#{$name} has unsupported key '#{$key}'.");
+            }
+        }
+        $width: map.get($values, min-width);
+        $_: _validate-length($width, "$grid.breakpoints.#{$name}.min-width");
+        @if $previous-width != null {
+            @if math.unit($previous-width) != math.unit($width) {
+                @return _fail("breakpoint min-width values must all use the same unit.");
+            }
+            @if $width <= $previous-width {
+                @return _fail("breakpoint min-width values must be unique and ascending (at '#{$name}').");
+            }
+        }
+        @each $key in $responsive-grid-keys {
+            @if map.has-key($values, $key) {
+                $_: _validate-length(map.get($values, $key), "$grid.breakpoints.#{$name}.#{$key}", $key != max-width);
+            }
+        }
+        $previous-name: $name;
+        $previous-width: $width;
+    }
+
+    @return $config;
+}
+
+$grid: _validate-grid(project.$grid);
+$columns: map.get($grid, columns);
+
+@mixin _placement-classes($columns, $span-prefix, $start-prefix) {
+    @for $span from 1 through $columns {
+        .#{$span-prefix}#{$span} {
+            --shorty-grid-span-start: auto;
+            grid-column-end: span $span;
+        }
+    }
+    @for $start from 1 through $columns {
+        .#{$start-prefix}start-#{$start} {
+            --shorty-grid-start: #{$start};
+        }
+    }
+    .#{$start-prefix}start-auto {
+        --shorty-grid-start: initial;
+    }
+    // Keep this last so full always resets both axes at the same breakpoint.
+    .#{$start-prefix}full {
+        --shorty-grid-start: initial;
+        --shorty-grid-span-start: initial;
+        grid-column-end: -1;
+    }
+}
+
+.container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: map.get($grid, max-width);
+    margin-inline: auto;
+    padding-inline: map.get($grid, padding-x);
+}
+
+.grid,
+.subgrid {
+    display: grid;
+    min-width: 0;
+    row-gap: map.get($grid, gutter-y);
+}
+
+.grid {
+    grid-template-columns: repeat($columns, minmax(0, 1fr));
+    column-gap: map.get($grid, gutter-x);
+}
+
+.subgrid {
+    grid-template-columns: subgrid;
+    column-gap: inherit;
+}
+
+.grid > *,
+.subgrid > * {
+    min-width: 0;
+    // Clear inherited placement state at every grid and subgrid item.
+    --shorty-grid-start: initial;
+    --shorty-grid-span-start: initial;
+    grid-column-start: var(--shorty-grid-start, var(--shorty-grid-span-start, 1));
+    grid-column-end: -1;
+}
+
+@include _placement-classes($columns, "col-", "");
+
+@each $name, $values in map.get($grid, breakpoints) {
+    $min-width: map.get($values, min-width);
+    @media (min-width: $min-width) {
+        .container {
+            @each $key in (max-width, padding-x) {
+                @if map.has-key($values, $key) {
+                    @if $key == max-width { max-width: map.get($values, $key); }
+                    @else { padding-inline: map.get($values, $key); }
+                }
+            }
+        }
+        .grid,
+        .subgrid {
+            @if map.has-key($values, gutter-y) { row-gap: map.get($values, gutter-y); }
+        }
+        .grid {
+            @if map.has-key($values, gutter-x) { column-gap: map.get($values, gutter-x); }
+        }
+        @include _placement-classes($columns, "#{$name}-", "#{$name}-");
+    }
+}

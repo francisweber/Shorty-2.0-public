@@ -1,0 +1,24 @@
+// Example project values. Adjust this map to the needs of the website.
+$grid: (
+    columns: 12,
+    max-width: 1200px,
+    gutter-x: 24px,
+    gutter-y: 24px,
+    padding-x: 16px,
+    breakpoints: (
+        md: (
+            min-width: 768px,
+            max-width: 1200px,
+            gutter-x: 24px,
+            gutter-y: 24px,
+            padding-x: 24px,
+        ),
+        lg: (
+            min-width: 1200px,
+            max-width: 1440px,
+            gutter-x: 32px,
+            gutter-y: 32px,
+            padding-x: 32px,
+        ),
+    ),
+);
