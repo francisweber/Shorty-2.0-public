@@ -43,7 +43,7 @@ You need Git with HTTPS access to GitHub, Node.js 24 or later, npm 10.2.0 or lat
 The public Core commit below is also the pin used by the Figma Importer. Start with a new website directory. `shorty init` creates a minimal page and an editable grid foundation, installs Shorty in the project, and records the exact Git commit in the npm lockfile.
 
 ```sh
-export SHORTY_CORE_COMMIT=02770d9b899e569da9b0ddb4594f2a64c473e69c
+export SHORTY_CORE_COMMIT=d8945c69f9a0f3283aefbf5a23a39e92377c3747
 SHORTY_BOOTSTRAP_DIR="$(mktemp -d)"
 SHORTY_SITE_DIR="$HOME/Sites/my-shorty-site"
 
